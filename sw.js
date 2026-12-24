@@ -1,4 +1,4 @@
-const CACHE='salsa-v2b';
+const CACHE='salsa-v3';
 const SHELL=['./','index.html','manifest.webmanifest','icons/favicon.svg','icons/favicon-32.png','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
 /* body tracker files, saved after the first use */
 const LIBS=['cdn.jsdelivr.net','storage.googleapis.com'];
