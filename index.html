@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Salsa</title>
+<meta name="description" content="Salsa practice on your phone. A clave keeps the beat and the camera counts your moves.">
+<meta name="theme-color" content="#5a1248">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Salsa">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://easylandx.github.io/salsa/">
+<meta property="og:title" content="Salsa: practise your moves">
+<meta property="og:description" content="Salsa practice on your phone. A clave keeps the beat and the camera counts your moves.">
+<meta property="og:image" content="https://easylandx.github.io/salsa/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://easylandx.github.io/salsa/og.png">
+<style>
+:root{--bg:#5a1248;--card:#420a34;--ink:#f7f8ff;--mute:#f4cfe6;--go:#ffc22e;--pink:#ff6b7f;--deep:#2a0622}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 ui-rounded,-apple-system,system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:calc(env(safe-area-inset-top,0px) + 32px) 24px calc(env(safe-area-inset-bottom,0px) + 40px)}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{display:flex;align-items:center;gap:8px;font-size:24px;margin:0}
+.logo{width:38px;height:38px}
+.hero{display:block;width:150px;margin:12px auto 0}
+button:focus-visible,a:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+#err{color:var(--ink);text-align:center;font-weight:700}
+#home>p[data-t=intro]{text-align:center}
+.about{background:var(--card);border-radius:18px;padding:16px;margin-top:28px}
+.about h2{font-size:16px;margin:14px 0 4px;color:var(--go)}.about h2:first-child{margin-top:0}
+.about p{margin:0;color:var(--ink)}
+p{color:var(--mute)}
+button{font:inherit;font-weight:700;color:var(--ink);background:var(--card);border:0;border-radius:16px;padding:16px;width:100%;margin-top:12px}
+button.main{background:var(--go);color:var(--deep);font-size:20px}
+.lang{display:flex;gap:6px;align-items:center}
+.lang button{display:flex;align-items:center;gap:5px;width:auto;padding:8px 10px;margin:0;font-size:13px;border-radius:12px}
+.lang button svg{width:20px;height:13px}
+.lang a{display:flex}
+.lang .on,.pick .on,.mode .on{outline:3px solid var(--go)}
+.pick button{text-align:left}
+.mode{display:flex;gap:8px}
+#view{position:relative;border-radius:20px;overflow:hidden;background:var(--deep);border:3px solid var(--card);margin:12px auto;width:fit-content;max-width:100%}
+video,canvas{display:block;transform:scaleX(-1)}
+video{max-width:100%;max-height:56vh}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+#count{font-size:96px;font-weight:800;text-align:center;line-height:1;color:var(--go)}
+#tip{text-align:center;font-size:20px;min-height:58px;color:var(--ink)}
+/* start screen: header to Start button always fits one phone screen */
+main{padding-top:calc(env(safe-area-inset-top,0px) + 12px)}
+header{min-height:40px}
+.first{display:flex;flex-direction:column;gap:clamp(9px,1.4svh,12px);min-height:calc(100vh - 64px - env(safe-area-inset-top,0px));min-height:calc(100svh - 64px - env(safe-area-inset-top,0px))}
+.first>*{flex:none;margin:0}
+.first .art{flex:1 1 0;min-height:0;position:relative}
+.art .hero{position:absolute;inset:0;margin:auto;width:100%;height:100%;max-height:150px}
+.first>p{text-align:center;font-size:15px;line-height:1.35;text-wrap:balance}
+.first button{margin:0;line-height:1.3;padding:clamp(8px,1.5svh,14px) 14px;border-radius:14px}
+.first .pick{display:flex;flex-direction:column;gap:clamp(9px,1.4svh,12px)}
+.first .main{padding-block:clamp(11px,1.8svh,16px)}
+.first .on{outline-width:2px}
+#err:empty{display:none}
+#setup{text-align:center;margin-top:24px}
+h1 small{display:block;font-size:12px;line-height:1.2;color:var(--mute);max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.first .quick{background:var(--pink);color:var(--deep)}
+.week{display:flex;justify-content:space-between;gap:4px;margin:16px 0;text-align:center;font-size:13px}
+.week i{display:block;width:30px;height:30px;margin:6px auto 0;border-radius:50%;background:var(--deep)}
+.week i.on{background:var(--go)}
+#done{text-align:center}
+#done h2{font-size:32px;margin:28px 0 4px;color:var(--go)}
+#done ul{list-style:none;padding:0;color:var(--ink)}
+#share{display:block;margin-top:12px;padding:16px;border-radius:16px;background:#25D366;color:var(--deep);font-weight:700;text-decoration:none}
+#team input{font:inherit;width:100%;padding:14px;margin-top:8px;border-radius:14px;border:2px solid var(--mute);background:var(--ink);color:var(--deep)}
+#team button{background:var(--go);color:var(--deep)}
+#team #remove{background:none;color:var(--ink);text-decoration:underline}
+#beat{display:flex;justify-content:space-between;font-weight:800;font-size:22px}
+#beat i{font-style:normal;width:36px;line-height:36px;text-align:center;border-radius:50%}
+#beat i:nth-child(4n){opacity:.4}
+#beat i.on{background:var(--pink);color:var(--deep)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><h1><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><path d="M20 26L80 74M80 26L20 74" stroke="#ffc22e" stroke-width="15" stroke-linecap="round"/><circle cx="50" cy="19" r="9" fill="#ff6b7f"/></svg><span>Salsa<small id="co" hidden></small></span></h1></div>
+  <div class="lang"><button data-l="en" aria-label="English"><svg viewBox="0 0 60 40" aria-hidden="true"><path fill="#012169" d="M0 0h60v40H0z"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0L60 40M60 0L0 40" stroke="#c8102e" stroke-width="3"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="13"/><path d="M30 0V40M0 20H60" stroke="#c8102e" stroke-width="7"/></svg>EN</button><button data-l="es" aria-label="Español"><svg viewBox="0 0 60 40" aria-hidden="true"><path fill="#aa151b" d="M0 0h60v40H0z"/><path fill="#f1bf00" d="M0 10h60v20H0z"/></svg>ES</button><a id="wa" href="#"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#25D366"/><path d="M16 6.500a9.400 9.400 0 0 0-8 14.300L6.600 25.400l4.800-1.300A9.400 9.400 0 1 0 16 6.500z" fill="none" stroke="#fff" stroke-width="2"/><path d="M12.500 11.300c.5-.3 1.100-.2 1.300.3l1 2.300c.1.4-.6 1-.8 1.400 1 2 2.800 3.500 4.500 4.100l1.300-1.400 2.600 1.200c.2 2-1.500 3-3 2.900-3.500-.4-8-4.800-8.200-8 0-1.400.5-2.200 1.300-2.800z" fill="#fff"/></svg></a></div>
+</header>
+<section id="home">
+  <div class="first">
+  <div class="art"><svg class="hero" viewBox="0 0 100 100" aria-hidden="true"><path d="M20 26L80 74M80 26L20 74" stroke="#ffc22e" stroke-width="15" stroke-linecap="round"/><circle cx="50" cy="19" r="9" fill="#ff6b7f"/></svg></div>
+  <p data-t="intro"></p>
+  <div class="mode"><button data-m="stand" data-t="stand"></button><button data-m="desk" data-t="desk"></button></div>
+  <div class="pick"></div>
+  <div class="mode tempo"><button data-b="130" data-t="slow"></button><button data-b="160" data-t="mid_"></button><button data-b="185" data-t="fast"></button></div>
+  <p id="err" role="alert"></p>
+  <button class="quick" id="quick" data-t="quick"></button>
+  <button class="main" id="start" data-t="start"></button>
+  </div>
+  <p id="setup"></p>
+  <div class="about">
+    <h2 class="streak"></h2><div class="week"></div>
+    <h2 data-t="whyT"></h2><p data-t="why"></p>
+    <h2 data-t="exT"></h2><p data-t="ex"></p>
+    <h2 data-t="safeT"></h2><p><b data-t="safeB"></b> <span data-t="safe"></span></p>
+    <form id="team"><h2><label for="coName" data-t="coT"></label></h2>
+      <input id="coName" maxlength="24" autocomplete="organization" enterkeyhint="done">
+      <button data-t="coAdd"></button><button type="button" id="remove" data-t="coRemove"></button></form>
+  </div>
+</section>
+<section id="done" hidden>
+  <h2 data-t="doneT"></h2><p id="sum"></p><ul id="list"></ul>
+  <p class="streak"></p><div class="week"></div>
+  <a id="share" data-t="shareDone"></a>
+  <button id="back" data-t="backHome"></button>
+</section>
+<section id="play" hidden>
+  <h2 id="name"></h2>
+  <div id="view"><video playsinline muted></video><canvas></canvas></div>
+  <div id="beat" aria-hidden="true"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i></div>
+  <div id="count">0</div>
+  <p id="tip" aria-live="polite"></p>
+  <button id="skip" data-t="skip"></button>
+  <button id="stop" data-t="stop"></button>
+</section>
+</main>
+<script type="module">
+const $=id=>document.getElementById(id),video=document.querySelector('video'),canvas=document.querySelector('canvas'),g=canvas.getContext('2d');
+const T={
+en:{intro:'Your iPhone camera counts your exercises. 8 of each.',start:'Start',setup:'Lean the phone upright, 2 to 3 metres away, in a well lit room. Your whole body must be visible. The video stays on your phone. Rest right away if anything hurts or you feel dizzy.',skip:'Skip',stop:'Finish',loading:'Loading the body tracker…',frame:'Step back so I can see your whole body',squats:'Squats',arms:'Arm raises',balance:'One-leg balance',sdown:'Go down',coT:'Company or team name',coAdd:'Add',coRemove:'Remove',quick:'2-minute break',doneT:'Well done!',shareDone:'Share on WhatsApp',backHome:'Back to start',streak:'Day streak: ',result:'I just did {n} exercises with Move in {t} 💪',knees:'Knee raises',legs:'Side leg raises',kup:'Lift one knee to hip height',kdown:'Foot down',lout:'Lift one straight leg out to the side',lin:'Feet together',sup:'Stand up',aup:'Both hands above your head',adown:'Arms down',lift:'Lift one foot and hold',other:'Now lift the other foot',hold:'Hold it',done:'Done! Well done.',none:'Choose at least one activity.',fail:'Could not start. Allow the camera, check your internet and open this page in Safari over https.',time:'seconds',whyT:'Why Move',why:'A few minutes of movement, and your phone does the counting. Pick your exercises, do 8 of each and get on with your day.',exT:'The exercises',ex:'Standing: squats, arm raises, balance, knee raises and side leg raises. At your desk: five upper-body moves you can do sitting down.',safeT:'Move safely',safeB:'Rest right away if anything hurts or you feel dizzy.',safe:'Go slowly, and make sure your chair is steady and the space around you is clear.',share:'Share on WhatsApp',msg:'Try Move, the exercise app that counts for you 💪',stand:'Standing',desk:'At my desk',deskSetup:'Sit down and lean the phone upright on the desk, about 1 metre away or a bit more. It only needs to see your head, shoulders and arms. Move slowly, and rest right away if anything hurts or you feel dizzy. The video stays on your phone.',deskFrame:'Show me your head, shoulders and arms',back:'Sit a little further back',press:'Shoulder press',sides:'Side arm raises',neck:'Side neck tilts',bend:'Side bends',seated:'Seated arm raises',pdown:'Hands to your shoulders',pup:'Push up',sout:'Arms out to shoulder height',nl:'Ear toward your left shoulder',nr:'Ear toward your right shoulder',bl:'Lean to your left',br:'Lean to your right',mid:'Back to the middle',intro:'Dance salsa to the clave. Your camera counts 8 of each move.',front:'Forward and back basic',side:'Side basic',sway:'Hip sway',turn:'Turns',style:'Arm styling',seated:'Both arms up',sides:'Open arms',bend:'Rib sway',stand:'Footwork',desk:'Arms, sitting',slow:'Slow',mid_:'Medium',fast:'Fast',quick:'2-minute dance break',whyT:'Why Salsa',why:'Practise at home: pick your moves, follow the clave and dance 8 of each. It counts the moves, it does not judge your timing.',exT:'The moves',ex:'Footwork: forward and back basic, side basic, hip sway, turns and arm styling. Sitting: arm styling, both arms up, open arms and rib sway.',safe:'Wear shoes that let you turn, and clear the floor around you.',result:'I just danced {n} salsa moves in {t} 💃',msg:'Dance salsa with me: the app counts your moves 💃',fstep:'Step forward or back',fback:'Feet together',sstep:'Step out to the side',swl:'Hips to your left',swr:'Hips to your right',spin:'Turn all the way round',hl:'Left hand up',hr:'Right hand up',hd:'Hand down'},
+es:{intro:'La cámara del iPhone cuenta tus ejercicios. 8 de cada uno.',start:'Empezar',setup:'Apoya el móvil en vertical, a 2 o 3 metros, en una habitación con luz. Debe verse todo tu cuerpo. El vídeo no sale de tu móvil. Si algo te duele o te mareas, descansa enseguida.',skip:'Saltar',stop:'Terminar',loading:'Cargando el detector…',frame:'Aléjate para que vea todo tu cuerpo',squats:'Sentadillas',arms:'Elevación de brazos',balance:'Equilibrio a una pierna',sdown:'Baja',coT:'Nombre de empresa o equipo',coAdd:'Añadir',coRemove:'Quitar',quick:'Pausa de 2 minutos',doneT:'¡Muy bien!',shareDone:'Compartir por WhatsApp',backHome:'Volver al inicio',streak:'Días seguidos: ',result:'Acabo de hacer {n} ejercicios con Move en {t} 💪',knees:'Rodillas arriba',legs:'Elevación lateral de pierna',kup:'Sube una rodilla hasta la cadera',kdown:'Baja el pie',lout:'Sube una pierna estirada hacia el lado',lin:'Junta los pies',sup:'Sube',aup:'Las dos manos sobre la cabeza',adown:'Baja los brazos',lift:'Levanta un pie y aguanta',other:'Ahora levanta el otro pie',hold:'Aguanta',done:'¡Hecho! Muy bien.',none:'Elige al menos una actividad.',fail:'No se pudo empezar. Permite la cámara, revisa internet y abre la página en Safari con https.',time:'segundos',whyT:'Por qué Move',why:'Unos minutos de movimiento, y el móvil cuenta por ti. Elige tus ejercicios, haz 8 de cada uno y sigue con tu día.',exT:'Los ejercicios',ex:'De pie: sentadillas, brazos, equilibrio, rodillas arriba y elevación lateral de pierna. En tu mesa: cinco movimientos de tren superior que puedes hacer sentado.',safeT:'Muévete con seguridad',safeB:'Si algo te duele o te mareas, descansa enseguida.',safe:'Ve despacio y comprueba que la silla es firme y que tienes espacio libre alrededor.',share:'Compartir por WhatsApp',msg:'Prueba Move, la app de ejercicio que cuenta por ti 💪',stand:'De pie',desk:'En mi mesa',deskSetup:'Siéntate y apoya el móvil en vertical sobre la mesa, a 1 metro o un poco más. Solo necesita ver tu cabeza, hombros y brazos. Muévete despacio y, si algo te duele o te mareas, descansa enseguida. El vídeo no sale de tu móvil.',deskFrame:'Muéstrame la cabeza, los hombros y los brazos',back:'Siéntate un poco más atrás',press:'Press de hombros',sides:'Elevaciones laterales',neck:'Inclinaciones de cuello',bend:'Inclinaciones laterales',seated:'Elevación de brazos sentado',pdown:'Manos a los hombros',pup:'Empuja hacia arriba',sout:'Brazos a los lados, a la altura de los hombros',nl:'Oreja hacia el hombro izquierdo',nr:'Oreja hacia el hombro derecho',bl:'Inclínate a la izquierda',br:'Inclínate a la derecha',mid:'Vuelve al centro',intro:'Baila salsa al ritmo de la clave. La cámara cuenta 8 de cada paso.',front:'Básico adelante y atrás',side:'Básico lateral',sway:'Movimiento de cadera',turn:'Vueltas',style:'Estilo de brazos',seated:'Los dos brazos arriba',sides:'Brazos abiertos',bend:'Movimiento de torso',stand:'Pasos',desk:'Brazos, sentado',slow:'Lento',mid_:'Medio',fast:'Rápido',quick:'Baile de 2 minutos',whyT:'Por qué Salsa',why:'Practica en casa: elige tus pasos, sigue la clave y baila 8 de cada uno. Cuenta los movimientos, no evalúa tu ritmo.',exT:'Los pasos',ex:'Pasos: básico adelante y atrás, básico lateral, cadera, vueltas y estilo de brazos. Sentado: estilo de brazos, brazos arriba, brazos abiertos y torso.',safe:'Usa zapatos que te permitan girar y despeja el suelo.',result:'Acabo de bailar {n} pasos de salsa en {t} 💃',msg:'Baila salsa conmigo: la app cuenta tus pasos 💃',fstep:'Paso adelante o atrás',fback:'Junta los pies',sstep:'Paso hacia el lado',swl:'Cadera a la izquierda',swr:'Cadera a la derecha',spin:'Da una vuelta completa',hl:'Mano izquierda arriba',hr:'Mano derecha arriba',hd:'Baja la mano'}};
+let lang='en';
+const t=k=>T[lang][k],GOAL=8,SETS={stand:['front','side','sway','turn','style'],desk:['style','seated','sides','bend']},chosen=new Set([...SETS.stand,...SETS.desk]);
+let bpm=160,ac,beatTimer;
+let mode='stand';
+const read=k=>{try{return localStorage.getItem(k)}catch(e){return null}},write=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+/* company version: open with ?for=Name (remembered for the installed app) */
+let co=(new URLSearchParams(location.search).get('for')||read('salsa-co')||'').slice(0,24);
+const link=()=>location.href.split(/[?#]/)[0]+(co?'?for='+encodeURIComponent(co):'');
+function brand(name){
+  co=name.trim().slice(0,24);write('salsa-co',co);
+  $('co').textContent=co;$('co').hidden=!co;$('coName').value=co;$('remove').hidden=!co;
+}
+brand(co);
+function setCo(name){brand(name);try{history_.replaceState(null,'',link())}catch(e){}draw();scrollTo(0,0)}
+const history_=window.history;
+$('team').onsubmit=e=>{e.preventDefault();$('coName').blur();setCo($('coName').value)};
+$('remove').onclick=()=>setCo('');
+const key=back=>{const d=new Date();d.setDate(d.getDate()-back);return d.toDateString()};
+let days=[];try{days=JSON.parse(read('salsa-days'))||[]}catch(e){}
+function history(){
+  let i=days.includes(key(0))?0:1,streak=0;while(days.includes(key(i))){streak++;i++}
+  document.querySelectorAll('.streak').forEach(e=>e.textContent=t('streak')+streak);
+  const html=[6,5,4,3,2,1,0].map(b=>`<div>${new Date(key(b)).toLocaleDateString(lang,{weekday:'narrow'})}<i class="${days.includes(key(b))?'on':''}"></i></div>`).join('');
+  document.querySelectorAll('.week').forEach(e=>e.innerHTML=html);
+}
+let done=[],secs=0,limit=0;
+function summary(){
+  const time=Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0');
+  $('sum').textContent=`✓ ${done.length} · ${time}`;
+  $('list').innerHTML=done.map(k=>`<li>✓ ${t(k)}</li>`).join('');
+  $('share').href='https://wa.me/?text='+encodeURIComponent(t('result').replace('{n}',done.length).replace('{t}',time)+' '+link());
+}
+function finish(){
+  secs=Math.round((Date.now()-began)/1000);quit();
+  if(!done.length)return;
+  if(!days.includes(key(0))){days=[...days,key(0)].slice(-60);write('salsa-days',JSON.stringify(days))}
+  $('home').hidden=true;$('done').hidden=false;summary();history();say(t('done'));scrollTo(0,0);
+}
+let model,stream,queue=[],ex,n,state,running=false,began,said,lock;
+
+function draw(){
+  document.documentElement.lang=lang;
+  const phone=/android|iphone|ipad|ipod/i.test(navigator.userAgent),a=$('wa');
+  a.href=(phone?'whatsapp://send?text=':'https://web.whatsapp.com/send?text=')+encodeURIComponent(t('msg')+' '+link());
+  if(!phone){a.target='_blank';a.rel='noopener'}
+  a.setAttribute('aria-label',t('share'));
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+  document.querySelectorAll('[data-l]').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
+  document.querySelectorAll('[data-m]').forEach(b=>{b.classList.toggle('on',b.dataset.m===mode);b.setAttribute('aria-pressed',b.dataset.m===mode)});
+  $('setup').textContent=t(mode==='desk'?'deskSetup':'setup');
+  document.querySelectorAll('[data-b]').forEach(b=>{const on=+b.dataset.b===bpm;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  document.querySelector('.pick').innerHTML=SETS[mode].map(k=>`<button data-k="${k}" class="${chosen.has(k)?'on':''}" aria-pressed="${chosen.has(k)}">${chosen.has(k)?'✓ ':''}${t(k)}</button>`).join('');
+  history();summary();
+}
+document.querySelector('.lang').onclick=e=>{const l=e.target.closest('[data-l]')?.dataset.l;if(l){lang=l;draw()}};
+document.querySelector('.mode').onclick=e=>{const m=e.target.dataset.m;if(m){mode=m;$('err').textContent='';draw()}};
+document.querySelector('.tempo').onclick=e=>{const b=e.target.dataset.b;if(b){bpm=+b;draw()}};
+document.querySelector('.pick').onclick=e=>{const k=e.target.dataset.k;if(k){chosen.has(k)?chosen.delete(k):chosen.add(k);draw()}};
+
+function say(text,cut){
+  if(!window.speechSynthesis)return;
+  if(cut)speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);u.lang=lang==='es'?'es-ES':'en-GB';speechSynthesis.speak(u);
+}
+function tip(k){$('tip').textContent=t(k);if(k!==said&&['frame','deskFrame','back'].includes(k)){said=k;say(t(k))}}
+function count(v){if(v!==n){n=v;$('count').textContent=n;}}
+
+function hit(at,freq,vol,len){
+  const o=ac.createOscillator(),a=ac.createGain();o.frequency.value=freq;
+  a.gain.setValueAtTime(vol,at);a.gain.exponentialRampToValueAtTime(.001,at+len);
+  o.connect(a).connect(ac.destination);o.start(at);o.stop(at+len);
+}
+function startBeat(){
+  stopBeat();
+  const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
+  ac=ac||new A();ac.resume();
+  let half=0,at=ac.currentTime+.1;
+  beatTimer=setInterval(()=>{
+    while(at<ac.currentTime+.15){
+      const h=half%16,show=h>>1,when=at;
+      if([2,4,8,11,14].includes(h))hit(when,2400,.5,.08);
+      if(h===6||h===14)hit(when,190,.6,.25);
+      if(!(h%2))setTimeout(()=>document.querySelectorAll('#beat i').forEach((e,i)=>e.classList.toggle('on',i===show)),(when-ac.currentTime)*1000);
+      half++;at+=30/bpm;
+    }
+  },25);
+}
+function stopBeat(){clearInterval(beatTimer)}
+
+async function load(){
+  if(model)return;
+  const base='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+  const v=await import(base+'/vision_bundle.mjs');
+  const files=await v.FilesetResolver.forVisionTasks(base+'/wasm');
+  model=await v.PoseLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task'},runningMode:'VIDEO',numPoses:1});
+}
+
+function next(){
+  ex=queue.shift();
+  if(!ex){finish();return}
+  n=0;state={};said='';$('count').textContent=0;$('name').textContent=t(ex);$('tip').textContent='';say(t(ex));
+}
+
+/* knee angle in degrees */
+function angle(a,b,c){
+  const u=[a.x-b.x,a.y-b.y,a.z-b.z],v=[c.x-b.x,c.y-b.y,c.z-b.z];
+  return Math.acos((u[0]*v[0]+u[1]*v[1]+u[2]*v[2])/(Math.hypot(...u)*Math.hypot(...v)))*180/Math.PI;
+}
+const seen=(p,ids)=>ids.every(i=>p[i].visibility>.5&&p[i].y>0&&p[i].y<1);
+
+/* desk exercises: positions in camera pixels, measured in shoulder widths */
+function upper(p){
+  if(!seen(p,[0,11,12])){tip('deskFrame');return}
+  const q=p.map(a=>({x:a.x*canvas.width,y:a.y*canvas.height,z:0}));
+  const sw=Math.hypot(q[11].x-q[12].x,q[11].y-q[12].y);
+  if(sw>canvas.width*.65){tip('back');return}
+  return{q,sw};
+}
+/* slope of the line from the right point to the left one, in degrees */
+const slope=(q,l,r)=>Math.atan2(q[l].y-q[r].y,q[l].x-q[r].x)*180/Math.PI;
+/* one rep = leave the start position, reach the end position (arm raises count on the way back) */
+function cycle(down,up,downTip,upTip){
+  if(down){if(state.up){state.up=false;count(n+1)}state.ready=true}
+  if(up&&state.ready)state.up=true;
+  tip(state.up?downTip:upTip);
+}
+/* left, middle, right, middle: each side counts once */
+function sideways(deg,far,near,leftTip,rightTip){
+  const want=state.right?-1:1;
+  if(state.out){if(Math.abs(deg)<near){state.out=false;count(n+1);state.right=!state.right}return tip('mid')}
+  if(Math.abs(deg)<near)state.ready=true;
+  if(state.ready&&deg*want>far)state.out=true;
+  tip(state.out?'mid':state.right?rightTip:leftTip);
+}
+
+const feet=p=>seen(p,[11,12,23,24,27,28]);
+const check={
+  front(p,w){
+    if(!feet(p))return tip('frame');
+    const d=Math.abs(w[27].z-w[28].z);
+    cycle(d<.08,d>.18,'fstep','fback');
+  },
+  side(p){
+    if(!feet(p))return tip('frame');
+    const r=Math.abs(p[27].x-p[28].x)/Math.abs(p[11].x-p[12].x);
+    cycle(r<.9,r>1.4,'sstep','fback');
+  },
+  sway(p){
+    if(!feet(p))return tip('frame');
+    const d=(p[23].x+p[24].x-p[27].x-p[28].x)/2/Math.abs(p[11].x-p[12].x);
+    sideways(d,.18,.07,'swl','swr');
+  },
+  /* a full turn shows the camera a narrow side twice */
+  turn(p){
+    const torso=(p[23].y+p[24].y-p[11].y-p[12].y)/2*canvas.height;
+    const r=Math.abs(p[11].x-p[12].x)*canvas.width/torso;
+    if(r<.35&&!state.thin){state.thin=true}
+    else if(r>.55&&state.thin){state.thin=false;state.sides=(state.sides||0)+1;if(state.sides%2===0)count(n+1)}
+    tip('spin');
+  },
+  style(p){
+    if(!seen(p,[0,11,12]))return tip(mode==='desk'?'deskFrame':'frame');
+    const l=seen(p,[15])&&p[15].y<p[0].y,r=seen(p,[16])&&p[16].y<p[0].y;
+    const v=l===r?0:l?1:-1,want=state.right?-1:1;
+    if(state.out){if(!l&&!r){state.out=false;state.right=!state.right;count(n+1)}return tip('hd')}
+    if(v===want)state.out=true;
+    tip(state.right?'hr':'hl');
+  },
+  sides(p){
+    const u=upper(p);if(!u)return;const{q,sw}=u,pairs=[[11,13],[12,14]];
+    const down=pairs.every(([s,e])=>q[e].y-q[s].y>.6*sw);
+    const up=seen(p,[13,14])&&pairs.every(([s,e])=>Math.abs(q[e].y-q[s].y)<.3*sw&&Math.abs(q[e].x-q[s].x)>.5*sw);
+    cycle(down,up,'adown','sout');
+  },
+  bend(p){
+    const u=upper(p);if(!u)return;
+    sideways(slope(u.q,11,12),12,5,'bl','br');
+  },
+  seated(p){
+    const u=upper(p);if(!u)return;const{q,sw}=u;
+    if(p[15].y<0||p[16].y<0)return tip('back');
+    const down=q[15].y-q[11].y>.6*sw&&q[16].y-q[12].y>.6*sw;
+    const up=seen(p,[15,16])&&q[15].y<q[0].y&&q[16].y<q[0].y;
+    cycle(down,up,'adown','aup');
+  }
+};
+
+function skeleton(p){
+  g.clearRect(0,0,canvas.width,canvas.height);
+  if(!p)return;
+  g.strokeStyle='#ffc22e';g.lineWidth=canvas.width/90;g.lineCap='round';
+  for(const [a,b] of [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]]){
+    if(p[a].visibility<.5||p[b].visibility<.5)continue;
+    g.beginPath();g.moveTo(p[a].x*canvas.width,p[a].y*canvas.height);g.lineTo(p[b].x*canvas.width,p[b].y*canvas.height);g.stroke();
+  }
+}
+
+let lastFrame=-1;
+function loop(){
+  if(!running)return;
+  if(video.readyState>=2&&video.currentTime!==lastFrame){
+    lastFrame=video.currentTime;
+    if(canvas.width!==video.videoWidth){canvas.width=video.videoWidth;canvas.height=video.videoHeight}
+    const now=performance.now(),r=model.detectForVideo(video,now),p=r.landmarks[0];
+    skeleton(p);
+    if(p)check[ex](p,r.worldLandmarks[0],now);else{state.last=0;tip(mode==='desk'?'deskFrame':'frame')}
+    if(n>=GOAL){done.push(ex);next()}
+    if(running&&limit&&Date.now()-began>limit){if(n&&!done.includes(ex))done.push(ex);finish()}
+  }
+  if(running)requestAnimationFrame(loop);
+}
+
+function quit(){
+  running=false;stopBeat();
+  stream&&stream.getTracks().forEach(x=>x.stop());stream=null;
+  lock&&lock.release().catch(()=>{});lock=null;
+  $('play').hidden=true;$('home').hidden=false;document.querySelector('header').hidden=false;
+}
+
+async function begin(list,max){
+  queue=list;limit=max;done=[];
+  if(!queue.length){$('err').textContent=t('none');return}
+  say(' '); startBeat(); /* unlocks sound on iPhone */
+  $('err').textContent='';$('home').hidden=true;$('play').hidden=false;document.querySelector('header').hidden=true;
+  $('name').textContent=t('loading');$('tip').textContent='';$('count').textContent=0;
+  const run=Symbol();$('start').run=run;
+  try{
+    const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});
+    if($('start').run!==run){s.getTracks().forEach(x=>x.stop());return}
+    stream=s;video.srcObject=s;await video.play();
+    await load();
+    if($('start').run!==run)return;
+    try{lock=await navigator.wakeLock.request('screen')}catch(e){}
+    running=true;began=Date.now();next();loop();
+  }catch(e){if($('start').run===run){quit();$('err').textContent=t('fail')}}
+};
+$('start').onclick=()=>begin(SETS[mode].filter(k=>chosen.has(k)),0);
+/* three random moves for the current position, 2 minutes at most */
+$('quick').onclick=()=>begin(SETS[mode].sort(()=>Math.random()-.5).slice(0,3),120000);
+$('back').onclick=()=>{$('done').hidden=true;$('home').hidden=false;scrollTo(0,0)};
+$('stop').onclick=()=>{$('start').run=null;window.speechSynthesis&&speechSynthesis.cancel();running&&done.length?finish():quit()};
+$('skip').onclick=()=>{if(running){next()}};
+draw();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
