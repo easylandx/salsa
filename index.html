@@ -223,7 +223,7 @@ function tip(k){
   if((heard[k]||0)>=3||now-spokenAt<4000||window.speechSynthesis?.speaking)return;
   heard[k]=(heard[k]||0)+1;spokenAt=now;say(t(k));
 }
-function count(v){if(v!==n){n=v;$('count').textContent=n;}}
+function count(v){if(v!==n){n=v;$('count').textContent=n;if(n)say(String(n),true)}}
 
 function hit(at,freq,vol,len){
   const o=ac.createOscillator(),a=ac.createGain();o.frequency.value=freq;
