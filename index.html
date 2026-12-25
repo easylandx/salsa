@@ -209,7 +209,20 @@ function say(text,cut){
   if(cut)speechSynthesis.cancel();
   const u=new SpeechSynthesisUtterance(text);u.lang=lang==='es'?'es-ES':'en-GB';speechSynthesis.speak(u);
 }
-function tip(k){$('tip').textContent=t(k);if(k!==said&&['frame','deskFrame','back'].includes(k)){said=k;say(t(k))}}
+let asked=-Infinity; /* last time the desk framing request was spoken */
+let heard={},spokenAt=-Infinity; /* how often each step was spoken in this exercise, and when */
+/* framing requests are spoken when they change; each dance step up to 3 times, 4 seconds apart */
+function tip(k){
+  $('tip').textContent=t(k);
+  const now=performance.now();
+  if(['frame','deskFrame','back'].includes(k)){
+    if(k===said)return;
+    if(k==='deskFrame'){if(now-asked<20000)return;asked=now}
+    said=k;say(t(k));return;
+  }
+  if((heard[k]||0)>=3||now-spokenAt<4000||window.speechSynthesis?.speaking)return;
+  heard[k]=(heard[k]||0)+1;spokenAt=now;say(t(k));
+}
 function count(v){if(v!==n){n=v;$('count').textContent=n;}}
 
 function hit(at,freq,vol,len){
@@ -245,7 +258,7 @@ async function load(){
 function next(){
   ex=queue.shift();
   if(!ex){finish();return}
-  n=0;state={};said='';$('count').textContent=0;$('name').textContent=t(ex);$('tip').textContent='';say(t(ex));
+  n=0;state={};said='';heard={};$('count').textContent=0;$('name').textContent=t(ex);$('tip').textContent='';say(t(ex));
 }
 
 /* knee angle in degrees */
